@@ -372,6 +372,19 @@
       .order-form{border:3px solid #0B1F33}
       .order-form .field-row input,.order-form .field-row textarea{border:2px solid #0B1F33}
       .order-form .button-dark{border-radius:0}
+      body.order-open{overflow:hidden}
+      .order-screen{display:none;position:fixed;inset:0;z-index:20;overflow-y:auto;background:#F7F9FA;color:#0B1F33}
+      .order-screen.is-open{display:block;animation:order-screen-in .25s ease both}
+      .order-screen-top{padding-top:20px}
+      .order-back{padding:11px 16px;border:3px solid #0B1F33;border-radius:0;background:transparent;color:#0B1F33;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transition:background .2s,color .2s}
+      .order-back:hover{background:#0B1F33;color:#F7F9FA}
+      .order-screen .order-section{min-height:calc(100vh - 82px);padding-top:78px;padding-bottom:100px}
+      .order-screen .order-section.reveal-on-scroll{opacity:1;transform:none}
+      @keyframes order-screen-in{from{opacity:0}to{opacity:1}}
+      @media(max-width:800px){
+        .order-screen-top{padding-top:16px}
+        .order-screen .order-section{min-height:calc(100vh - 70px);padding-top:58px;padding-bottom:72px}
+      }
       .modal-image{background:#0B1F33}
       .modal-image img{object-fit:contain;padding:0;background:#0B1F33}
       @media(min-width:801px){
@@ -577,6 +590,36 @@ function closeGallery() {
   document.body.classList.remove('no-scroll');
 }
 
+const orderScreen = document.querySelector('#order-screen');
+let homeScrollPosition = 0;
+
+function openOrderScreen(event) {
+  if (event) event.preventDefault();
+  if (!orderScreen) return;
+  homeScrollPosition = window.scrollY;
+  closeMobileMenu();
+  closeGallery();
+  orderScreen.classList.add('is-open');
+  orderScreen.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('order-open');
+  orderScreen.querySelector('.order-back').focus();
+}
+
+function closeOrderScreen(event) {
+  if (event) event.preventDefault();
+  if (!orderScreen) return;
+  orderScreen.classList.remove('is-open');
+  orderScreen.setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('order-open');
+  window.scrollTo(0, homeScrollPosition);
+}
+
+document.querySelectorAll('[data-open-order]').forEach((element) => element.addEventListener('click', openOrderScreen));
+document.querySelectorAll('[data-close-order]').forEach((element) => element.addEventListener('click', closeOrderScreen));
+document.addEventListener('keydown', (event) => {
+  if (orderScreen && orderScreen.classList.contains('is-open') && event.key === 'Escape') closeOrderScreen();
+});
+
 document.querySelectorAll('.product-card').forEach((card) => {
   card.addEventListener('click', () => openGallery(card.dataset.product));
   card.addEventListener('keydown', (event) => {
@@ -645,7 +688,7 @@ document.querySelector('#order-form').addEventListener('submit', (event) => {
           <a class="nav-link" href="#products">Products</a>
           <a class="nav-link" href="#testimonials">Testimonials</a>
           <a class="nav-link" href="#about">Our approach</a>
-          <a class="nav-link nav-order" href="#order">Start an order</a>
+          <a class="nav-link nav-order" href="#order" data-open-order>Start an order</a>
         </div>
       </nav>
 
@@ -736,6 +779,10 @@ document.querySelector('#order-form').addEventListener('submit', (event) => {
         </div>
       </section>
 
+    </main>
+
+    <div class="order-screen" id="order-screen" aria-hidden="true">
+      <div class="order-screen-top container"><button class="order-back" type="button" data-close-order>Back to home</button></div>
       <section class="order-section container" id="order">
         <div class="order-intro"><p class="eyebrow dark">Let’s talk</p><h2>Tell us what<br /><i>you’re after.</i></h2><p>Have a question, a team order, or a very specific thing in mind? Send us a note and we’ll get back to you within two business days.</p><div class="contact-details"><a href="mailto:owner@email.com">owner@email.com</a><span>Brooklyn, NY</span></div></div>
         <form class="order-form" id="order-form">
@@ -747,7 +794,7 @@ document.querySelector('#order-form').addEventListener('submit', (event) => {
           <p class="form-disclaimer">This demo form is ready to connect to your email endpoint.</p>
         </form>
       </section>
-    </main>
+    </div>
 
     <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="#home"><img class="brand-logo" src="./images/logo.jpeg" alt="Medlik logo" onerror="this.onerror=null;this.src=window.fieldFormPlaceholder" /><span>MEDLIK</span></a><p>Custom sportswear and gear for your team.</p><p>© Medlik</p></div></footer>
 
@@ -756,7 +803,7 @@ document.querySelector('#order-form').addEventListener('submit', (event) => {
       <div class="modal-panel">
         <button class="modal-close" type="button" data-close-modal aria-label="Close gallery">×</button>
         <div class="modal-image"><img id="modal-image" src="" alt="" onerror="this.onerror=null;this.src=window.fieldFormPlaceholder" /><button class="gallery-control gallery-prev" type="button" aria-label="Previous image">‹</button><button class="gallery-control gallery-next" type="button" aria-label="Next image">›</button></div>
-        <div class="modal-details"><p class="eyebrow dark" id="modal-kicker">THE COLLECTION</p><h2 id="modal-title"></h2><p id="modal-description"></p><a class="button button-dark" href="#order" data-close-modal>Ask about this collection</a><div class="thumbnail-row" id="thumbnail-row"></div></div>
+        <div class="modal-details"><p class="eyebrow dark" id="modal-kicker">THE COLLECTION</p><h2 id="modal-title"></h2><p id="modal-description"></p><a class="button button-dark" href="#order" data-open-order>Ask about this collection</a><div class="thumbnail-row" id="thumbnail-row"></div></div>
       </div>
     </div>
   </body>
